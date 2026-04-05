@@ -91,18 +91,14 @@ class ChatRoomManager {
       `[CHAT ROOM] Created room: ${roomId} with ${members.length} members: ${members.map(m => m.username).join(', ')}`
     );
 
-    // Notify all members about room creation
-    this.broadcastToRoom(
-      roomId,
-      'chatRoomCreated',
-      {
+    // Notify each member they joined the room (not just broadcast creation event)
+    members.forEach(member => {
+      io.to(member.socketId).emit('chatRoomJoined', {
         roomId,
         members: members.map(m => ({ username: m.username, color: m.color, socketId: m.socketId })),
-        createdAt: room.createdAt,
-      },
-      io,
-      connectedUsers
-    );
+        messages: room.messages,
+      });
+    });
 
     return roomId;
   }
