@@ -479,8 +479,8 @@ export default function VirtualCosmosMap({
         player.x = resolved.x;
         player.y = resolved.y;
 
-        // Send position to server (rate limited)
-        if (socket && Date.now() - lastUpdateRef.current > 50) {
+        // Send position to server only when player moves (rate limited)
+        if (socket && player.moving && Date.now() - lastUpdateRef.current > 50) {
           socket.emit('playerMoved', {
             x: player.x,
             y: player.y,
