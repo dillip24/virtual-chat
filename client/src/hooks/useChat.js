@@ -71,13 +71,15 @@ export function useChat(socket, playerName) {
      * When a new member joins the room
      */
     const handleMemberJoined = (data) => {
-      const { username } = data;
+      const { username, color, socketId } = data;
       console.log(`[CHAT] Member joined: ${username}`);
 
       setMembers(prev => [
         ...prev,
         {
           username,
+          color,
+          socketId,
           isMe: username === playerName,
         },
       ]);
