@@ -178,7 +178,7 @@ function getPulseColor(colorType, phase) {
   return pulses[index];
 }
 
-module.exports = {
+export {
   // Base exports
   BASE_COLORS,
   GLOW_COLORS,

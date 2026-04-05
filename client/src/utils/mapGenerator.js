@@ -11,7 +11,7 @@
  * All positions calculated to fit within 1600x1100 world
  */
 
-const { SECTOR_COLORS } = require('./colors');
+import { SECTOR_COLORS } from './colors.js';
 
 // ─── WORLD DIMENSIONS ────────────────────────────────────────────────
 const WORLD_WIDTH = 1600;
@@ -311,7 +311,7 @@ function generateMap() {
   };
 }
 
-module.exports = {
+export {
   SECTORS,
   generateMap,
   generateCorridors,

@@ -6,7 +6,7 @@
  * All functions use Pixi Graphics API for 2D rendering
  */
 
-const { Graphics } = require('pixi.js');
+import { Graphics } from 'pixi.js';
 
 // ─── ROOM & STRUCTURE GRAPHICS ──────────────────────────────────────
 
@@ -385,7 +385,7 @@ function drawFloorGrid(graphics, x, y, width, height, color, gridSize = 40) {
   return graphics;
 }
 
-module.exports = {
+export {
   // Room & structure
   drawRoom,
   drawControlPanel,
