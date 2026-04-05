@@ -518,9 +518,18 @@ export default function VirtualCosmosMap({
 
       // ── Input ─────────────────────────────────────────────────────────────
       const onKeyDown = e => {
+        // Don't capture movement keys when typing in chat input
+        if (e.target.tagName === 'TEXTAREA' || e.target.tagName === 'INPUT') {
+          return;
+        }
         stateRef.current.keys[e.key] = true;
       };
-      const onKeyUp = e => { stateRef.current.keys[e.key] = false; };
+      const onKeyUp = e => {
+        if (e.target.tagName === 'TEXTAREA' || e.target.tagName === 'INPUT') {
+          return;
+        }
+        stateRef.current.keys[e.key] = false;
+      };
       window.addEventListener("keydown", onKeyDown);
       window.addEventListener("keyup",   onKeyUp);
 

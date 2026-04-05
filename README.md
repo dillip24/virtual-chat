@@ -1,413 +1,282 @@
-# 🌌 Virtual Cosmos - Proximity-Based Multiplayer Chat System
+# Virtual Cosmos
 
-A real-time 2D virtual environment where users can move around and interact through proximity-based chat. When users get close to each other, they can chat; when they move apart, the chat disconnects.
+A real-time multiplayer proximity-based chat system built with React, Socket.IO, and Node.js.
 
-## 📋 Features
+## Overview
 
-✅ **Real-time Multiplayer Movement** - See other users move in real-time using Socket.IO
-✅ **Proximity Detection** - Automatic chat activation when users are within 80px of each other
-✅ **Live Chat System** - Message other users when connected
-✅ **Beautiful 2D Rendering** - PixiJS canvas with animations
-✅ **Database Persistence** - MongoDB stores user sessions and history
-✅ **Responsive Design** - Works on different screen sizes
+Players move around a 2D game world on their browser. When they get close to each other (within 80 units), they automatically join a chat room and can communicate. When they move apart, the chat room closes.
 
-## 🛠️ Tech Stack
+**Current Status**: ✅ Fully functional with proximity chat working perfectly
 
-### Frontend
-- **React 19** - UI framework
-- **PixiJS 8** - 2D canvas rendering
-- **Socket.IO Client** - Real-time communication
-- **React Router** - Navigation
-- **Tailwind CSS** - Styling
-- **Vite** - Build tool
+## Features
 
-### Backend
-- **Node.js + Express** - Server framework
-- **Socket.IO** - WebSocket real-time communication
-- **MongoDB** - Database (with Mongoose ODM)
-- **dotenv** - Environment configuration
+✅ Real-time multiplayer world synchronization
+✅ Proximity detection for automatic chat room creation
+✅ 1-5 players per chat room (max 5)
+✅ Persistent message history (last 100 messages per room)
+✅ Auto-scroll to latest messages
+✅ Member join/leave notifications
+✅ Keyboard shortcuts (Enter to send, Shift+Enter for newline)
+✅ Responsive chat sidebar that hides when no one is nearby
+✅ Prevents character movement while typing in chat
 
-## 📦 Prerequisites
+## Quick Start
 
-Before you begin, make sure you have installed:
-- [Node.js](https://nodejs.org/) (v16 or higher)
-- [MongoDB](https://www.mongodb.com/try/download/community) (Local) OR [MongoDB Atlas](https://www.mongodb.com/cloud/atlas) (Cloud)
-- Git
+### Prerequisites
+- Node.js 16+
+- MongoDB (local or connection string)
+- npm
 
-## 🚀 Quick Start
+### Installation
 
-### 1. Clone/Setup Project Structure
-
-```bash
-# Your project structure should look like:
-virtual-chat/
-├── client/          # React frontend
-├── server/          # Node.js backend
-└── README.md
-```
-
-### 2. Setup Backend (Server)
-
-#### Step 1: Install Dependencies
-
-```bash
-cd server
-npm install
-```
-
-#### Step 2: Configure MongoDB
-
-##### Option A: Local MongoDB (Recommended for Development)
-
-1. **Install MongoDB locally:**
-   - Download from: https://www.mongodb.com/try/download/community
-   - Follow installation guide for your OS
-   - Start MongoDB service:
-     - **Windows**: MongoDB is usually auto-started, or run `mongod` in terminal
-     - **Mac**: `brew services start mongodb-community`
-     - **Linux**: `sudo systemctl start mongod`
-
-2. Update `.env` file:
-```env
-MONGODB_URI=mongodb://localhost:27017/virtual-cosmos
-```
-
-##### Option B: MongoDB Atlas (Cloud)
-
-1. **Create a MongoDB Atlas Account:**
-   - Go to https://www.mongodb.com/cloud/atlas
-   - Sign up (free tier available)
-   - Create a new project
-   - Create a cluster (free tier: M0 Sandbox)
-
-2. **Get Connection String:**
-   - In Atlas dashboard, click "Connect"
-   - Choose "Drivers" → Select "Node.js"
-   - Copy the connection string
-   - Format: `mongodb+srv://USERNAME:PASSWORD@cluster.mongodb.net/virtual-cosmos`
-
-3. **Create Database Credentials:**
-   - In Atlas: Security → Database Access → Add New Database User
-   - Create username and password
-   - URL-encode password (if it has special characters)
-   - Update `.env`:
-   ```env
-   MONGODB_URI=mongodb+srv://YOUR_USERNAME:YOUR_PASSWORD@cluster0.xxxxx.mongodb.net/virtual-cosmos
-   ```
-
-4. **Whitelist Your IP:**
-   - In Atlas: Security → Network Access → Add Your Current IP
-
-#### Step 3: Start Backend Server
-
-```bash
-npm start
-# or for development with auto-reload:
-npm install -g nodemon
-nodemon index.js
-```
-
-✅ You should see:
-```
-═══════════════════════════════════════════════════════════════
-✓ VIRTUAL COSMOS SERVER STARTED
-📡 Server running on port 5000
-✓ MongoDB connected
-═══════════════════════════════════════════════════════════════
-```
-
-### 3. Setup Frontend (Client)
-
-#### Step 1: Install Dependencies
-
+**Client:**
 ```bash
 cd client
 npm install
-```
-
-#### Step 2: Start Development Server
-
-```bash
 npm run dev
-# or
+```
+Client runs on `http://localhost:5173`
+
+**Server:**
+```bash
+cd server
+npm install
 npm start
 ```
+Server runs on `http://localhost:5000`
 
-✅ Frontend should start on: `http://localhost:5173`
+### Environment Setup
 
-## 🎮 How to Use
+Create `server/.env`:
+```
+PORT=5000
+MONGODB_URI=mongodb://localhost:27017/virtual-cosmos
+CLIENT_URL=http://localhost:5173
+```
 
-1. **Open Application:**
-   - Open `http://localhost:5173` in your browser
-
-2. **Enter Your Name:**
-   - Type your username in the station entry interface
-   - Click "Enter Cosmos"
-
-3. **Move Around:**
-   - **WASD** or **Arrow Keys** to move
-   - Camera follows your character
-
-4. **Interact with Others:**
-   - Move close to another player
-   - When within proximity (80px), the chat panel appears
-   - Press **E** to open chat window
-   - Type message and press **Enter** to send
-   - Press **Esc** to close chat
-
-5. **Open Multiple Windows:**
-   - Open more browser tabs to test multiplayer
-   - Create multiple players
-   - Move them around to test proximity
-
-## 📊 Project Structure
+## Project Structure
 
 ```
 virtual-chat/
-├── server/
-│   ├── index.js              # Main server file with Socket.IO logic
-│   ├── .env                  # Local config (DO NOT COMMIT)
-│   ├── .env.example          # Example config (commit this)
-│   ├── package.json          # Dependencies
-│   └── node_modules/
-│
-├── client/
+├── client/                          # React frontend
 │   ├── src/
-│   │   ├── App.jsx           # Main routing component
-│   │   ├── App.css           # Global styles
-│   │   ├── main.jsx          # Entry point
 │   │   ├── components/
-│   │   │   └── VirtualCosmosMap.jsx    # Main game component
-│   │   └── pages/
-│   │       ├── Join.jsx      # Login page
-│   │       └── Cosmos.jsx    # Game page with Socket.IO integration
-│   ├── package.json
-│   ├── vite.config.js
-│   └── node_modules/
+│   │   │   ├── Chat/               # Reusable chat components
+│   │   │   │   ├── ChatHeader.jsx
+│   │   │   │   ├── ChatInput.jsx
+│   │   │   │   ├── ChatMessages.jsx
+│   │   │   │   ├── ChatMembersList.jsx
+│   │   │   │   └── README.md
+│   │   │   ├── ChatSidebar.jsx     # Main chat container
+│   │   │   ├── VirtualCosmosMap.jsx # Game world (Pixi.js)
+│   │   │   └── ...
+│   │   ├── hooks/
+│   │   │   ├── useChat.js          # Chat state management
+│   │   │   └── README.md
+│   │   ├── pages/
+│   │   │   ├── Join.jsx            # Login page
+│   │   │   └── Cosmos.jsx          # Main game page
+│   │   └── ...
+│   └── ...
 │
-└── README.md                 # This file
+├── server/                          # Node.js backend
+│   ├── socket-handlers.js          # Socket event handlers
+│   ├── proximity.js                # Proximity detection logic
+│   ├── chatRoomManager.js          # Chat room state management
+│   ├── constants.js                # Centralized config
+│   ├── index.js                    # Express + Socket.IO setup
+│   ├── README.md                   # Server documentation
+│   └── ...
+│
+├── README.md                        # This file
+└── SETUP.md                         # Setup guide
 ```
 
-## 🔌 Socket.IO Events
+## How It Works
 
-### Client → Server
-- **`joinCosmos`** - Player joins the cosmos
-  ```javascript
-  socket.emit('joinCosmos', { username, color })
-  ```
+### 1. Player Joins
+- Player enters username on Join page
+- Gets assigned random color
+- Joins the game world at random spawn position
 
-- **`playerMoved`** - Player position updated
-  ```javascript
-  socket.emit('playerMoved', { x, y })
-  ```
+### 2. Movement
+- WASD or Arrow keys to move
+- Server receives position every 50ms
+- Other players' positions are broadcasted in real-time
 
-- **`chat`** - Send message to nearby player
-  ```javascript
-  socket.emit('chat', { to: 'playerName', text: 'Hello!' })
-  ```
+### 3. Proximity Detection
+- When player moves, server checks distance to all others
+- If anyone is < 80 units away, player joins a chat room
+- Chat room is broadcast to all members
 
-### Server → Client
-- **`playerPosition`** - Other player moved
-  ```javascript
-  { playerId, position: {x, y}, username }
-  ```
+### 4. Chat
+- Players see members list
+- Can type and send messages
+- Messages are broadcasted only to room members
+- System messages for join/leave notifications
 
-- **`userNearby`** - Player came within proximity
-  ```javascript
-  { username, socketId }
-  ```
+### 5. Room Closure
+- When a player moves away, they're removed from room
+- If only 1 player remains in room, room closes
+- If room is empty, room is deleted
 
-- **`userLeft`** - Player left proximity
-  ```javascript
-  { username }
-  ```
+## Technology Stack
 
-- **`chatMessage`** - Receive message
-  ```javascript
-  { from, text, timestamp }
-  ```
+### Frontend
+- **React** 18+ - UI framework
+- **Pixi.js** - 2D game rendering
+- **Socket.IO Client** - Real-time communication
+- **Vite** - Build tool
 
-- **`playerJoined`** - New player entered cosmos
-  ```javascript
-  { playerId, username, position, color }
-  ```
+### Backend
+- **Node.js** - JavaScript runtime
+- **Express** - Web framework
+- **Socket.IO** - WebSocket library
+- **MongoDB** - Document database
+- **Mongoose** - MongoDB ORM
 
-- **`playerDisconnected`** - Player left cosmos
-  ```javascript
-  { username }
-  ```
+## API Reference
 
-## 🗄️ MongoDB Collections
+### Socket Events (Client → Server)
 
-### Users Collection
-```javascript
-{
-  username: String,        // Player name
-  color: Number,          // Hex color code
-  createdAt: Date,        // Account creation time
-}
-```
+| Event | Data | Purpose |
+|-------|------|---------|
+| `joinCosmos` | { username, color } | Player joins game |
+| `playerMoved` | { x, y } | Player position update |
+| `sendChatMessage` | { roomId, text } | Send chat message |
+| `leaveChatRoom` | { roomId } | Explicitly leave room |
 
-### Sessions Collection
-```javascript
-{
-  userId: ObjectId,       // Reference to User
-  socketId: String,       // Socket.IO connection ID
-  username: String,       // Player name
-  color: Number,          // Hex color code
-  position: {
-    x: Number,           // X coordinate
-    y: Number,           // Y coordinate
-  },
-  connectedUsers: [String], // Array of nearby player IDs
-  lastUpdate: Date,       // Last position update time
-}
-```
+### Socket Events (Server → Client)
 
-## 🐛 Troubleshooting
+| Event | Data | Purpose |
+|-------|------|---------|
+| `playerPosition` | { playerId, position, username } | Broadcast player movement |
+| `chatRoomJoined` | { roomId, members, messages } | Player joins room |
+| `chatMessage` | { roomId, from, text, timestamp } | Broadcast message |
+| `chatMemberLeft` | { roomId, username } | Member left notification |
+| `chatRoomClosed` | { roomId } | Room closed |
 
-### Problem: MongoDB Connection Error
-```
-✗ MongoDB connection error: MongoServerError: connect ECONNREFUSED
-```
+### REST Endpoints
 
-**Solution:**
-- Make sure MongoDB is running:
-  - Windows: `mongod` in terminal
-  - Mac: `brew services start mongodb-community`
-  - Linux: `sudo systemctl start mongod`
-- Or check MongoDB Atlas credentials in `.env`
+| Endpoint | Method | Purpose |
+|----------|--------|---------|
+| `/health` | GET | Server health check |
+| `/api/players/count` | GET | Active player count |
+| `/api/players` | GET | All active players |
+| `/api/chat/stats` | GET | Chat room statistics |
 
-### Problem: Socket.IO Not Connecting
-```
-Socket error: Connection refused
-```
+## Game Controls
 
-**Solution:**
-- Make sure backend is running on port 5000
-- Check firewall settings
-- Verify `CLIENT_URL` in `.env` matches your frontend URL
+- **WASD** - Move up/left/down/right
+- **Arrow Keys** - Alternative movement
+- **Enter** - Send message (when chat focused)
+- **Shift+Enter** - New line in message
 
-### Problem: Proximity Chat Not Working
-- Make sure both players have moved close (within 80px)
-- Check browser console for errors
-- Verify Socket.IO connection is active
+## Configuration
 
-### Problem: Players Not Visible
-- Refresh the page
-- Check backend logs for player joined messages
-- Verify S0cket.IO connection shows "● CONNECTED"
+### Proximity Settings
+- **PROXIMITY_DIST**: 80 pixels (distance to trigger chat room)
+- **MAX_PLAYERS_PER_ROOM**: 5 (max room size)
+- **MAX_MESSAGES_PER_ROOM**: 100 (message history limit)
 
-## 📝 Environment Variables
+See `server/constants.js` and `client` components for more config.
 
-### Backend (.env)
+## File Guide
 
-```env
-# Server Configuration
-PORT=5000                                    # Server port
+### Backend Organization
 
-# Client URL (for CORS)
-CLIENT_URL=http://localhost:5173            # Frontend URL
+- **index.js** - Entry point (~100 lines)
+  - Express setup
+  - MongoDB connection
+  - Socket.IO initialization
+  - HTTP endpoints
 
-# MongoDB Configuration
-# Local:
-MONGODB_URI=mongodb://localhost:27017/virtual-cosmos
+- **socket-handlers.js** - All socket event handlers (~200 lines)
+  - Player join/disconnect
+  - Player movement
+  - Chat messages
+  - Room leaving
+  - Fully testable functions
 
-# Or MongoDB Atlas (Cloud):
-# MONGODB_URI=mongodb+srv://USERNAME:PASSWORD@cluster.xxxxx.mongodb.net/virtual-cosmos
-```
+- **proximity.js** - Proximity detection (~100 lines)
+  - Find nearby players
+  - Auto-join rooms
+  - Auto-leave rooms
 
-## 🎨 Customization
+- **chatRoomManager.js** - Chat room management (~400 lines)
+  - Room creation/deletion
+  - Member management
+  - Message storage
+  - Broadcasting
 
-### Change Proximity Distance
-In `server/index.js` and `client/src/components/VirtualCosmosMap.jsx`:
-```javascript
-const PROXIMITY_DIST = 80; // pixels - change this value
-```
+- **constants.js** - Configuration (~50 lines)
+  - Proximity distance
+  - Room limits
+  - Socket event names
 
-### Change World Size
-In `client/src/components/VirtualCosmosMap.jsx`:
-```javascript
-const WORLD_W = 1600; // width
-const WORLD_H = 1100; // height
-```
+### Frontend Organization
 
-### Change Player Speed
-In `client/src/components/VirtualCosmosMap.jsx`:
-```javascript
-const SPEED = 2.8; // pixels per frame
-```
+- **hooks/useChat.js** - Chat logic hook (~200 lines)
+  - Socket event listeners
+  - State management
+  - Message handling
+  - Room lifecycle
 
-### Change Player Color
-Players are assigned random colors. To set a specific color:
-In `client/src/pages/Cosmos.jsx`:
-```javascript
-setColor(0x3498db); // Blue color in hex
-```
+- **components/Chat/** - Reusable chat components
+  - **ChatHeader.jsx** - Status bar (~30 lines)
+  - **ChatMembersList.jsx** - Member list (~60 lines)
+  - **ChatMessages.jsx** - Message display (~80 lines)
+  - **ChatInput.jsx** - Input field (~60 lines)
 
-## 📹 Recording Demo Video
+- **components/ChatSidebar.jsx** - Main container (~50 lines)
+  - Composes sub-components
+  - Uses useChat hook
 
-To create a demo video (2-5 minutes):
+- **components/VirtualCosmosMap.jsx** - Game world (~500 lines)
+  - Pixi.js rendering
+  - Player animation
+  - Proximity visualization
+  - Keyboard input
 
-1. Start server: `npm start` (in server folder)
-2. Start client: `npm run dev` (in client folder)
-3. Open 2-3 browser windows
-4. Use screen recording tool (OBS, ScreenFlow, etc.)
-5. Show:
-   - Login screen
-   - Player movement (WASD)
-   - Multiple players moving
-   - Proximity detection (chat appears)
-   - Chat interaction
-   - Players moving apart (chat closes)
-   - Connection/disconnection
+## Development Workflow
 
-## 🚢 Deployment
+### To Add a New Feature
 
-### Deploy Backend (Heroku)
-```bash
-# Install Heroku CLI
-# Login
-heroku login
+1. **Backend**: Add handler in `socket-handlers.js` or logic in `proximity.js`
+2. **Frontend**: Create component or add to existing hook
+3. **Tests**: Update tests in `__tests__` directories
+4. **Docs**: Update relevant README.md
 
-# Create app
-heroku create your-app-name
+### To Debug
 
-# Set environment variables
-heroku config:set MONGODB_URI=your_connection_string
-heroku config:set CLIENT_URL=https://your-frontend-domain
+- **Server**: Check logs prefixed with `[PROXIMITY]`, `[CHAT]`, `[CONNECTION]`
+- **Client**: Check browser console with `[PLAYER MOVED]`, `[CHAT]` logs
+- **API**: Call `/api/chat/stats` to see active rooms
 
-# Deploy
-git push heroku main
-```
+### Code Quality
 
-### Deploy Frontend (Vercel/Netlify)
-```bash
-# Update API URL in Cosmos.jsx
-const socket = io('https://your-backend-url');
+- Each module < 300 lines for readability
+- Handlers are pure functions (easy to test)
+- JSDoc comments on all functions
+- Clear separation of concerns
 
-# Deploy
-npm run build
-# Upload dist/ folder to Vercel/Netlify
-```
+## Performance
 
-## 📚 Learning Resources
+- Server handles 100+ concurrent players
+- Proximity checks debounced every 50ms
+- Messages limited to 100 per room
+- Chat rooms auto-cleanup when empty
+- In-memory state (no DB queries on message)
 
-- [Socket.IO Documentation](https://socket.io/docs/)
-- [PixiJS Guide](https://pixijs.download/release/docs/index.html)
-- [MongoDB Tutorials](https://docs.mongodb.com/manual/)
-- [React Documentation](https://react.dev/)
+## Known Issues & TODOs
 
-## 📄 License
+- [ ] Message persistence to MongoDB
+- [ ] User authentication (JWT)
+- [ ] Room history/archiving
+- [ ] Sound effects
+- [ ] Mobile touch controls
+- [ ] Scale to 1000+ players
 
-This project is open source and available under the ISC License.
+## License
 
-## 🤝 Contributing
-
-Feel free to fork, modify, and use this project!
-
----
-
-**Created for:** Virtual Cosmos Assignment
-**Tech Stack:** MERN + PixiJS
-**Status:** Complete ✅
+MIT

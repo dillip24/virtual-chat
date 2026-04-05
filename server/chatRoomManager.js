@@ -258,22 +258,30 @@ class ChatRoomManager {
 
     console.log(`[CHAT ROOM] Player ${member.username} removed from room ${roomId} (${room.members.length} remaining)`);
 
-    // Notify remaining members
-    this.broadcastToRoom(
-      roomId,
-      'chatMemberLeft',
-      {
-        roomId,
-        username: member.username,
-        socketId,
-      },
-      io,
-      connectedUsers
-    );
+    // Always notify the removed player that they left the room
+    io.to(socketId).emit('chatRoomClosed', { roomId });
 
-    // Close room if empty
+    // If this is the last player leaving, close the room
     if (room.members.length === 0) {
       this.closeRoom(roomId);
+    } else if (room.members.length === 1) {
+      // If only 1 member left, close room for them too (proximity chat needs 2+ people)
+      const lastMember = room.members[0];
+      io.to(lastMember.socketId).emit('chatRoomClosed', { roomId });
+      this.closeRoom(roomId);
+    } else {
+      // Notify remaining members that someone left
+      this.broadcastToRoom(
+        roomId,
+        'chatMemberLeft',
+        {
+          roomId,
+          username: member.username,
+          socketId,
+        },
+        io,
+        connectedUsers
+      );
     }
 
     return true;
