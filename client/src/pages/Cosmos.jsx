@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useRef } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import VirtualCosmosMap from '../components/VirtualCosmosMap';
+import ChatSidebar from '../components/ChatSidebar';
 import io from 'socket.io-client';
 
 export default function Cosmos() {
@@ -80,32 +81,69 @@ export default function Cosmos() {
   }
 
   return (
-    <div>
-      <VirtualCosmosMap
-        socket={socket}
-        playerName={username}
-        playerColor={color}
-        spaceBgUrl="/assets/space-bg.png"
-      />
+    <div style={styles.appContainer}>
+      {/* GAME WORLD - Takes up remaining space */}
+      <div style={styles.gameContainer}>
+        <VirtualCosmosMap
+          socket={socket}
+          playerName={username}
+          playerColor={color}
+          spaceBgUrl="/assets/space-bg.png"
+        />
 
-      {/* Connection indicator */}
-      <div
-        style={{
-          position: 'absolute',
-          top: 40,
-          right: 20,
-          padding: '8px 12px',
-          fontFamily: 'monospace',
-          fontSize: 11,
-          background: isConnected ? '#0e2e1e' : '#2e0e0e',
-          border: `1px solid ${isConnected ? '#2a7a4a' : '#7a2a2a'}`,
-          borderRadius: 4,
-          color: isConnected ? '#7ef7a0' : '#ff6b6b',
-          zIndex: 10,
-        }}
-      >
-        {isConnected ? '● CONNECTED' : '● DISCONNECTED'}
+        {/* Connection indicator */}
+        <div style={styles.connectionIndicator(isConnected)}>
+          {isConnected ? '● CONNECTED' : '● DISCONNECTED'}
+        </div>
       </div>
+
+      {/* CHAT SIDEBAR - Fixed 350px width on right */}
+      {socket && (
+        <ChatSidebar
+          socket={socket}
+          playerName={username}
+          playerColor={color}
+        />
+      )}
     </div>
   );
 }
+
+/**
+ * Inline styles for Cosmos page layout
+ *
+ * Layout Pattern:
+ * - Flex container with row direction
+ * - Game takes remaining space (flex: 1)
+ * - Chat sidebar fixed width (350px)
+ * - Both full viewport height
+ */
+const styles = {
+  appContainer: {
+    display: 'flex',
+    width: '100vw',
+    height: '100vh',
+    background: '#04060f',
+    overflow: 'hidden',
+  },
+
+  gameContainer: {
+    flex: 1,
+    position: 'relative',
+    overflow: 'hidden',
+  },
+
+  connectionIndicator: (isConnected) => ({
+    position: 'absolute',
+    top: 40,
+    right: 20,
+    padding: '8px 12px',
+    fontFamily: 'monospace',
+    fontSize: 11,
+    background: isConnected ? '#0e2e1e' : '#2e0e0e',
+    border: `1px solid ${isConnected ? '#2a7a4a' : '#7a2a2a'}`,
+    borderRadius: 4,
+    color: isConnected ? '#7ef7a0' : '#ff6b6b',
+    zIndex: 10,
+  }),
+};

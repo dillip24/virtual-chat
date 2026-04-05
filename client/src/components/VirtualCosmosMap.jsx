@@ -349,213 +349,6 @@ function createPlayerContainer(color, playerName, isSelf) {
   return { container, parts: { leftArm, rightArm, leftLeg, rightLeg, proxRing, chatBubble } };
 }
 
-// ─── CHAT SCREEN COMPONENT ────────────────────────────────────────────────────
-function ChatScreen({ peer, playerName, onClose, socket }) {
-  const [messages, setMessages]   = useState([
-    { id: 1, sender: peer.name, text: "Hey! You walked into my proximity 👋", time: "now" },
-  ]);
-  const [input, setInput]         = useState("");
-  const bottomRef                 = useRef(null);
-
-  useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages]);
-
-  // Close on Escape
-  useEffect(() => {
-    const handler = e => { if (e.key === "Escape") onClose(); };
-    window.addEventListener("keydown", handler);
-    return () => window.removeEventListener("keydown", handler);
-  }, [onClose]);
-
-  // Listen for incoming messages from socket
-  useEffect(() => {
-    if (!socket) {
-      console.warn('[CHAT] Socket not available');
-      return;
-    }
-
-    console.log('[CHAT] Setting up message listener on socket:', socket.id);
-
-    const handleMessage = (data) => {
-      const { from, text, timestamp } = data;
-      console.log(`[CHAT RECEIVED] From ${from}: ${text}`);
-      setMessages(prev => [...prev, {
-        id: Date.now(),
-        sender: from,
-        text,
-        time: new Date(timestamp).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
-      }]);
-    };
-
-    socket.on('chatMessage', handleMessage);
-    return () => socket.off('chatMessage', handleMessage);
-  }, [socket]);
-
-  const send = useCallback(() => {
-    const text = input.trim();
-    if (!text) {
-      console.warn('[CHAT] Empty message');
-      return;
-    }
-    if (!socket) {
-      console.error('[CHAT] Socket not available');
-      return;
-    }
-
-    console.log(`[CHAT SEND] To: ${peer.name}, Text: ${text}, Socket: ${socket.id}`);
-
-    setInput("");
-
-    // Send via socket (server will echo back and socket listener will add to messages)
-    socket.emit("chat", { to: peer.name, text }, (ack) => {
-      console.log('[CHAT] Server acknowledged message');
-    });
-  }, [input, playerName, socket, peer.name]);
-
-  const onKey = e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); } };
-
-  return (
-    <div style={styles.overlay}>
-      <div style={styles.chatWindow}>
-        {/* Header */}
-        <div style={styles.chatHeader}>
-          <div style={styles.chatHeaderLeft}>
-            <div style={{ ...styles.avatar, background: `#${peer.color.toString(16).padStart(6, "0")}` }}>
-              {peer.name[0]}
-            </div>
-            <div>
-              <div style={styles.chatPeerName}>{peer.name}</div>
-              <div style={styles.chatStatus}>
-                <span style={styles.statusDot} />
-                nearby · proximity chat
-              </div>
-            </div>
-          </div>
-          <button style={styles.closeBtn} onClick={onClose}>✕</button>
-        </div>
-
-        {/* Messages */}
-        <div style={styles.messageList}>
-          {messages.map(m => {
-            const isSelf = m.sender === playerName;
-            return (
-              <div key={m.id} style={{ ...styles.messageRow, justifyContent: isSelf ? "flex-end" : "flex-start" }}>
-                {!isSelf && (
-                  <div style={{ ...styles.msgAvatar, background: `#${peer.color.toString(16).padStart(6, "0")}` }}>
-                    {m.sender[0]}
-                  </div>
-                )}
-                <div style={{ maxWidth: "68%" }}>
-                  {!isSelf && <div style={styles.msgSender}>{m.sender}</div>}
-                  <div style={{ ...styles.bubble, ...(isSelf ? styles.bubbleSelf : styles.bubbleOther) }}>
-                    {m.text}
-                  </div>
-                  <div style={{ ...styles.msgTime, textAlign: isSelf ? "right" : "left" }}>{m.time}</div>
-                </div>
-              </div>
-            );
-          })}
-          <div ref={bottomRef} />
-        </div>
-
-        {/* Input */}
-        <div style={styles.inputRow}>
-          <input
-            autoFocus
-            style={styles.textInput}
-            placeholder={`Message ${peer.name}...`}
-            value={input}
-            onChange={e => setInput(e.target.value)}
-            onKeyDown={onKey}
-          />
-          <button style={styles.sendBtn} onClick={send}>Send</button>
-        </div>
-        <div style={styles.inputHint}>Enter to send · Esc to close</div>
-      </div>
-    </div>
-  );
-}
-
-// ─── STYLES ───────────────────────────────────────────────────────────────────
-const styles = {
-  overlay: {
-    position: "absolute", inset: 0,
-    display: "flex", alignItems: "center", justifyContent: "center",
-    background: "rgba(0,0,0,0.65)",
-    zIndex: 100,
-    backdropFilter: "blur(3px)",
-  },
-  chatWindow: {
-    width: 420, maxWidth: "92vw",
-    background: "#0e1420",
-    border: "1px solid #2a4a6a",
-    borderRadius: 12,
-    display: "flex", flexDirection: "column",
-    fontFamily: "monospace",
-    overflow: "hidden",
-    boxShadow: "0 0 40px rgba(74,122,170,0.25)",
-  },
-  chatHeader: {
-    display: "flex", alignItems: "center", justifyContent: "space-between",
-    padding: "12px 16px",
-    borderBottom: "1px solid #1a2a3a",
-    background: "#0a1018",
-  },
-  chatHeaderLeft: { display: "flex", alignItems: "center", gap: 10 },
-  avatar: {
-    width: 36, height: 36, borderRadius: "50%",
-    display: "flex", alignItems: "center", justifyContent: "center",
-    color: "#fff", fontWeight: "bold", fontSize: 14,
-  },
-  chatPeerName: { color: "#e0f0ff", fontSize: 14, fontWeight: "bold" },
-  chatStatus: { color: "#7ef7a0", fontSize: 11, display: "flex", alignItems: "center", gap: 5, marginTop: 2 },
-  statusDot: {
-    width: 7, height: 7, borderRadius: "50%", background: "#7ef7a0",
-    display: "inline-block",
-    boxShadow: "0 0 6px #7ef7a0",
-  },
-  closeBtn: {
-    background: "none", border: "none", color: "#5a7a9a",
-    fontSize: 16, cursor: "pointer", padding: "4px 8px",
-    borderRadius: 6,
-  },
-  messageList: {
-    flex: 1, overflowY: "auto", padding: "14px 16px",
-    display: "flex", flexDirection: "column", gap: 12,
-    minHeight: 300, maxHeight: 380,
-  },
-  messageRow: { display: "flex", gap: 8, alignItems: "flex-end" },
-  msgAvatar: {
-    width: 26, height: 26, borderRadius: "50%",
-    display: "flex", alignItems: "center", justifyContent: "center",
-    color: "#fff", fontSize: 11, fontWeight: "bold", flexShrink: 0,
-  },
-  msgSender: { color: "#5a8aaa", fontSize: 10, marginBottom: 3 },
-  bubble: {
-    padding: "8px 12px", borderRadius: 10,
-    fontSize: 13, lineHeight: 1.5, wordBreak: "break-word",
-  },
-  bubbleOther: { background: "#1a2a3a", color: "#c8dff0", borderBottomLeftRadius: 3 },
-  bubbleSelf:  { background: "#1a4a2a", color: "#a0f0c0", borderBottomRightRadius: 3 },
-  msgTime: { color: "#3a5a7a", fontSize: 10, marginTop: 3 },
-  inputRow: {
-    display: "flex", gap: 8, padding: "12px 16px 6px",
-    borderTop: "1px solid #1a2a3a",
-  },
-  textInput: {
-    flex: 1, background: "#0a1828", border: "1px solid #2a4a6a",
-    borderRadius: 8, color: "#c8dff0", fontFamily: "monospace",
-    fontSize: 13, padding: "8px 12px", outline: "none",
-  },
-  sendBtn: {
-    background: "#1a4a2a", border: "1px solid #2a7a4a",
-    color: "#7ef7a0", fontFamily: "monospace", fontSize: 12,
-    padding: "8px 14px", borderRadius: 8, cursor: "pointer",
-  },
-  inputHint: { color: "#2a4a5a", fontSize: 10, textAlign: "center", padding: "4px 0 10px" },
-};
-
 // ─── MAIN COMPONENT ───────────────────────────────────────────────────────────
 export default function VirtualCosmosMap({
   socket = null,            // Socket.IO connection
@@ -572,17 +365,9 @@ export default function VirtualCosmosMap({
     keys: {},
     otherPlayers: OTHER_PLAYERS_INIT.map(p => ({ ...p, anim: 0, moving: false, inProximity: false })),
     nearbyIds: [],
-    chatBlocked: false,   // true while chat is open (suppress movement)
   });
 
-  const [chatPeer, setChatPeer] = useState(null); // null = closed
   const lastUpdateRef = useRef(0); // Rate limit position updates
-
-  const closeChatRef = useRef(null);
-  closeChatRef.current = () => {
-    setChatPeer(null);
-    stateRef.current.chatBlocked = false;
-  };
 
   useEffect(() => {
     let isDestroyed = false;
@@ -734,15 +519,6 @@ export default function VirtualCosmosMap({
       // ── Input ─────────────────────────────────────────────────────────────
       const onKeyDown = e => {
         stateRef.current.keys[e.key] = true;
-        // Open chat on E if someone is nearby
-        if (e.key === "e" || e.key === "E") {
-          const nearby = stateRef.current.otherPlayers.find(p => p.inProximity);
-          if (nearby && !stateRef.current.chatBlocked) {
-            stateRef.current.chatBlocked = true;
-            // decode color for display
-            setChatPeer({ id: nearby.id, name: nearby.name, color: nearby.color });
-          }
-        }
       };
       const onKeyUp = e => { stateRef.current.keys[e.key] = false; };
       window.addEventListener("keydown", onKeyDown);
@@ -765,31 +541,28 @@ export default function VirtualCosmosMap({
         const W   = app.renderer.width;
         const H   = app.renderer.height;
 
-        // Block movement while chat is open
-        if (!s.chatBlocked) {
-          let dx = 0, dy = 0;
-          if (keys["ArrowLeft"]  || keys["a"] || keys["A"]) dx -= SPEED;
-          if (keys["ArrowRight"] || keys["d"] || keys["D"]) dx += SPEED;
-          if (keys["ArrowUp"]    || keys["w"] || keys["W"]) dy -= SPEED;
-          if (keys["ArrowDown"]  || keys["s"] || keys["S"]) dy += SPEED;
+        // Handle player movement
+        let dx = 0, dy = 0;
+        if (keys["ArrowLeft"]  || keys["a"] || keys["A"]) dx -= SPEED;
+        if (keys["ArrowRight"] || keys["d"] || keys["D"]) dx += SPEED;
+        if (keys["ArrowUp"]    || keys["w"] || keys["W"]) dy -= SPEED;
+        if (keys["ArrowDown"]  || keys["s"] || keys["S"]) dy += SPEED;
 
-          player.moving = dx !== 0 || dy !== 0;
-          if (player.moving) player.anim += 1;
+        player.moving = dx !== 0 || dy !== 0;
+        if (player.moving) player.anim += 1;
 
-          const resolved = resolveCollision(player.x + dx, player.y + dy);
-          player.x = resolved.x;
-          player.y = resolved.y;
+        const resolved = resolveCollision(player.x + dx, player.y + dy);
+        player.x = resolved.x;
+        player.y = resolved.y;
 
-          // Send position to server (rate limited)
-          if (socket && Date.now() - lastUpdateRef.current > 50) {
-            socket.emit('playerMoved', {
-              x: player.x,
-              y: player.y,
-            });
-            lastUpdateRef.current = Date.now();
-          }
-        } else {
-          player.moving = false;
+        // Send position to server (rate limited)
+        if (socket && Date.now() - lastUpdateRef.current > 50) {
+          socket.emit('playerMoved', {
+            x: player.x,
+            y: player.y,
+          });
+          console.log(`[PLAYER MOVED] x: ${Math.round(player.x)}, y: ${Math.round(player.y)}`);
+          lastUpdateRef.current = Date.now();
         }
 
         // Camera — always track player center
@@ -820,8 +593,23 @@ export default function VirtualCosmosMap({
         s.otherPlayers.forEach((op, i) => {
           const { container: oc, parts: op2 } = otherContainers[i];
           if (!oc) return;
+
+          // ✅ FIX: Animate other players the same way as self player
+          const opBounce   = op.moving ? Math.abs(Math.sin(op.anim * 0.35)) * 2 : 0;
+          const opLegSwing = op.moving ? Math.sin(op.anim * 0.35) * 10 : 0;
+          const opArmSwing = op.moving ? Math.sin(op.anim * 0.35 + Math.PI) * 12 : 0;
+
           oc.x = op.x;
-          oc.y = op.y;
+          oc.y = op.y - opBounce;  // Apply bounce animation
+
+          // Apply limb animations to other players (prevents trail/ghosting effect)
+          if (op2.leftLeg) op2.leftLeg.rotation = (opLegSwing * Math.PI) / 180;
+          if (op2.rightLeg) op2.rightLeg.rotation = -(opLegSwing * Math.PI) / 180;
+          if (op2.leftArm) op2.leftArm.rotation = (opArmSwing * Math.PI) / 180;
+          if (op2.rightArm) op2.rightArm.rotation = -(opArmSwing * Math.PI) / 180;
+
+          // Increment animation counter for moving players
+          if (op.moving) op.anim += 1;
 
           const ddx  = op.x + PLAYER_W / 2 - (player.x + PLAYER_W / 2);
           const ddy  = op.y + PLAYER_H / 2 - (player.y + PLAYER_H / 2);
@@ -829,12 +617,12 @@ export default function VirtualCosmosMap({
           op.inProximity = dist < PROXIMITY_DIST;
 
           if (op2.chatBubble) {
-            op2.chatBubble.visible = op.inProximity && !s.chatBlocked;
+            op2.chatBubble.visible = op.inProximity;
           }
           if (op.inProximity) newNearby.push(op.id);
         });
 
-        selfParts.proxRing.visible = newNearby.length > 0 && !s.chatBlocked;
+        selfParts.proxRing.visible = newNearby.length > 0;
 
         const changed =
           newNearby.length !== s.nearbyIds.length ||
@@ -901,18 +689,8 @@ export default function VirtualCosmosMap({
         color: "#ffffff44", fontFamily: "monospace", fontSize: 11,
         pointerEvents: "none", userSelect: "none",
       }}>
-        WASD to move · E to chat when nearby · Esc to close chat
+        WASD to move · Chat in sidebar when nearby
       </div>
-
-      {/* Chat overlay */}
-      {chatPeer && (
-        <ChatScreen
-          peer={chatPeer}
-          playerName={playerName}
-          onClose={closeChatRef.current}
-          socket={socket}
-        />
-      )}
     </div>
   );
 }
