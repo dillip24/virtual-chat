@@ -224,12 +224,16 @@ function createPlayerContainer(color, playerName, isSelf) {
   shadow.ellipse(PLAYER_W / 2, PLAYER_H + 4, 14, 5).fill({ color: 0x000000, alpha: 0.3 });
   leftArm.rect(-5, 0, 6, 14).fill({ color });
   leftArm.x = 2; leftArm.y = 10;
+  leftArm.pivot.set(0, 0);  // Pivot at joint (top of arm)
   rightArm.rect(0, 0, 6, 14).fill({ color });
   rightArm.x = PLAYER_W - 2; rightArm.y = 10;
+  rightArm.pivot.set(6, 0);  // Pivot at joint (top of arm)
   leftLeg.rect(-3, 0, 8, 12).fill({ color: darkerColor });
   leftLeg.x = 5; leftLeg.y = PLAYER_H - 4;
+  leftLeg.pivot.set(1, 0);  // Pivot at joint (top of leg)
   rightLeg.rect(-3, 0, 8, 12).fill({ color: darkerColor });
   rightLeg.x = PLAYER_W - 5; rightLeg.y = PLAYER_H - 4;
+  rightLeg.pivot.set(5, 0);  // Pivot at joint (top of leg)
   body.roundRect(1, 4, PLAYER_W - 2, PLAYER_H - 8, 6).fill({ color });
   visor.roundRect(4, 6, PLAYER_W - 8, 10, 4).fill({ color: 0xa0d8ff, alpha: 0.9 });
   reflection.rect(6, 8, 3, 3).fill({ color: 0xffffff, alpha: 0.4 });
@@ -257,6 +261,12 @@ function createPlayerContainer(color, playerName, isSelf) {
   chatText.x = 0; chatText.y = -3;
   chatBubble.x = PLAYER_W / 2;
   chatBubble.y = -22;
+
+  // Disable caching for limbs to prevent rotation trails
+  leftArm.cacheable = false;
+  rightArm.cacheable = false;
+  leftLeg.cacheable = false;
+  rightLeg.cacheable = false;
 
   container.addChild(shadow, leftLeg, rightLeg, leftArm, rightArm, body, visor, reflection, backpack, nameTag);
   if (isSelf) container.addChild(proxRing);
