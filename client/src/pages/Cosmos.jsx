@@ -91,6 +91,11 @@ export default function Cosmos() {
           spaceBgUrl="/assets/space-bg.png"
         />
 
+        {/* Player info display */}
+        <div style={styles.playerInfo}>
+          CREW: {username.toUpperCase()}
+        </div>
+
         {/* Connection indicator */}
         <div style={styles.connectionIndicator(isConnected)}>
           {isConnected ? '● CONNECTED' : '● DISCONNECTED'}
@@ -135,15 +140,40 @@ const styles = {
 
   connectionIndicator: (isConnected) => ({
     position: 'absolute',
-    top: 40,
+    top: 20,
     right: 20,
-    padding: '8px 12px',
+    padding: '10px 16px',
     fontFamily: 'monospace',
-    fontSize: 11,
-    background: isConnected ? '#0e2e1e' : '#2e0e0e',
-    border: `1px solid ${isConnected ? '#2a7a4a' : '#7a2a2a'}`,
-    borderRadius: 4,
+    fontSize: 12,
+    fontWeight: 'bold',
+    background: isConnected ? 'rgba(14, 46, 30, 0.9)' : 'rgba(46, 14, 14, 0.9)',
+    border: `2px solid ${isConnected ? '#2a7a4a' : '#7a2a2a'}`,
+    borderRadius: 8,
     color: isConnected ? '#7ef7a0' : '#ff6b6b',
-    zIndex: 10,
+    zIndex: 100,
+    backdropFilter: 'blur(10px)',
+    boxShadow: isConnected ? '0 0 20px rgba(42, 122, 74, 0.3)' : '0 0 20px rgba(122, 42, 42, 0.3)',
+    textTransform: 'uppercase',
+    letterSpacing: '2px',
+    transition: 'all 0.3s ease',
   }),
+
+  playerInfo: {
+    position: 'absolute',
+    top: 20,
+    left: 20,
+    padding: '10px 16px',
+    fontFamily: 'monospace',
+    fontSize: 12,
+    fontWeight: 'bold',
+    background: 'rgba(0, 20, 40, 0.9)',
+    border: '2px solid #4a7aaa',
+    borderRadius: 8,
+    color: '#7ef7a0',
+    zIndex: 100,
+    backdropFilter: 'blur(10px)',
+    boxShadow: '0 0 20px rgba(74, 122, 170, 0.3)',
+    textTransform: 'uppercase',
+    letterSpacing: '1px',
+  },
 };

@@ -31,43 +31,52 @@ export default function ChatMembersList({ members }) {
 
 const styles = {
   membersSection: {
-    padding: '12px 16px',
-    borderBottom: '1px solid #1a2a3a',
-    background: '#0a1420',
+    padding: '14px 16px',
+    borderBottom: '2px solid rgba(42, 74, 106, 0.2)',
+    background: 'linear-gradient(to right, rgba(10, 20, 32, 0.5), rgba(10, 16, 24, 0.6))',
   },
 
   sectionLabel: {
-    fontSize: 9,
+    fontSize: 10,
     color: '#7ef7a0',
-    marginBottom: 8,
+    marginBottom: 10,
     textTransform: 'uppercase',
-    letterSpacing: 1,
+    letterSpacing: 1.2,
+    fontWeight: 600,
   },
 
   membersList: {
     display: 'flex',
     flexDirection: 'column',
-    gap: 6,
+    gap: 8,
   },
 
   memberItem: {
     display: 'flex',
     alignItems: 'center',
-    gap: 8,
-    fontSize: 11,
+    gap: 10,
+    fontSize: 12,
+    padding: '6px 8px',
+    borderRadius: 6,
+    transition: 'all 0.2s ease',
+    '&:hover': {
+      background: 'rgba(74, 154, 106, 0.1)',
+    },
   },
 
   memberAvatar: {
-    width: 24,
-    height: 24,
+    width: 28,
+    height: 28,
     borderRadius: '50%',
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
-    color: '#000',
+    color: '#fff',
     fontWeight: 'bold',
-    fontSize: 10,
+    fontSize: 12,
     flexShrink: 0,
+    border: '2px solid rgba(255, 255, 255, 0.2)',
+    boxShadow: '0 2px 8px rgba(0, 0, 0, 0.3)',
   },
 
   memberName: {
@@ -76,10 +85,13 @@ const styles = {
     whiteSpace: 'nowrap',
     overflow: 'hidden',
     textOverflow: 'ellipsis',
+    fontWeight: 500,
   },
 
   meLabel: {
     color: '#7ef7a0',
-    fontSize: 9,
+    fontSize: 10,
+    fontWeight: 600,
+    marginLeft: 'auto',
   },
 };

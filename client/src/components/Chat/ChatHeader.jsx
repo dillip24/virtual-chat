@@ -16,22 +16,30 @@ export default function ChatHeader({ currentRoom, memberCount }) {
 
 const styles = {
   header: {
-    padding: '16px',
-    borderBottom: '1px solid #2a4a6a',
-    background: '#0a1018',
+    padding: '18px 16px',
+    borderBottom: '2px solid rgba(42, 74, 106, 0.3)',
+    background: 'linear-gradient(to bottom, rgba(10, 20, 30, 0.8), rgba(8, 12, 20, 0.6))',
+    boxShadow: '0 2px 16px rgba(0, 0, 0, 0.3)',
   },
 
   title: {
-    fontSize: 12,
+    fontSize: 13,
     fontWeight: 'bold',
-    color: '#7ef7a0',
+    background: 'linear-gradient(to right, #7ef7a0, #5acb7f)',
+    backgroundClip: 'text',
+    color: 'transparent',
+    WebkitBackgroundClip: 'text',
+    WebkitTextFillColor: 'transparent',
     textTransform: 'uppercase',
-    letterSpacing: 2,
-    marginBottom: 4,
+    letterSpacing: 2.5,
+    marginBottom: 6,
   },
 
   subtitle: {
-    fontSize: 10,
+    fontSize: 11,
     color: '#5a8aaa',
+    textTransform: 'uppercase',
+    letterSpacing: '0.5px',
+    fontWeight: 500,
   },
 };

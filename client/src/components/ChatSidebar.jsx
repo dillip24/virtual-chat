@@ -73,14 +73,15 @@ export default function ChatSidebar({ socket, playerName, playerColor }) {
 
 const styles = {
   container: {
-    width: 350,
+    width: 380,
     height: '100vh',
-    background: '#0e1420',
-    borderLeft: '1px solid #2a4a6a',
+    background: 'linear-gradient(to bottom, rgba(14, 20, 32, 0.95), rgba(8, 12, 20, 0.98))',
+    borderLeft: '2px solid rgba(42, 74, 106, 0.4)',
     flexDirection: 'column',
     fontFamily: 'monospace',
     color: '#c8dff0',
     overflow: 'hidden',
+    boxShadow: 'inset 10px 0 30px rgba(0, 0, 0, 0.5), 0 0 40px rgba(42, 122, 170, 0.1)',
   },
 
   emptyContainer: {
@@ -89,20 +90,24 @@ const styles = {
     flexDirection: 'column',
     alignItems: 'center',
     justifyContent: 'center',
-    padding: '20px',
+    padding: '40px 20px',
     textAlign: 'center',
+    background: 'linear-gradient(to bottom, rgba(10, 20, 30, 0.3), rgba(14, 28, 40, 0.2))',
   },
 
   emptyIcon: {
-    fontSize: 48,
+    fontSize: 64,
     color: '#2a4a6a',
-    marginBottom: 12,
+    marginBottom: 20,
     animation: 'pulse 2s infinite',
+    textShadow: '0 0 20px rgba(42, 74, 106, 0.5)',
   },
 
   emptyText: {
     color: '#5a8aaa',
-    fontSize: 11,
-    lineHeight: 1.6,
+    fontSize: 12,
+    lineHeight: 1.8,
+    letterSpacing: '0.5px',
+    fontWeight: 500,
   },
 };
